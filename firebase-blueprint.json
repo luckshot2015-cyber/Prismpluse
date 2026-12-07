@@ -1,0 +1,152 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player profile storing arcade high scores, Prism Gem wallet, skin unlocks, daily rewards, and Pro Pass entitlement.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name."
+        },
+        "highScore": {
+          "type": "integer",
+          "description": "All-time highest score achieved."
+        },
+        "bestWave": {
+          "type": "integer",
+          "description": "Highest wave reached."
+        },
+        "gems": {
+          "type": "integer",
+          "description": "Current Prism Gem currency balance."
+        },
+        "totalBlocksBroken": {
+          "type": "integer",
+          "description": "Lifetime count of shattered blocks."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Lifetime count of completed runs."
+        },
+        "proPass": {
+          "type": "boolean",
+          "description": "True if the $5.99 PrismPass Pro upgrade is active."
+        },
+        "selectedSkin": {
+          "type": "string",
+          "enum": ["cyan", "solar", "violet", "emerald", "gold"],
+          "description": "Currently equipped orb skin identifier."
+        },
+        "unlockedSkins": {
+          "type": "array",
+          "description": "List of unlocked orb skin identifiers."
+        },
+        "dailyClaimCount": {
+          "type": "integer",
+          "description": "Total daily reward claims."
+        },
+        "lastDailyClaimEpochDay": {
+          "type": "integer",
+          "description": "UTC epoch day of the most recent daily reward claim."
+        },
+        "claimedQuests": {
+          "type": "array",
+          "description": "Identifiers of claimed milestone reward quests."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "highScore",
+        "bestWave",
+        "gems",
+        "totalBlocksBroken",
+        "gamesPlayed",
+        "proPass",
+        "selectedSkin",
+        "unlockedSkins",
+        "dailyClaimCount",
+        "lastDailyClaimEpochDay",
+        "claimedQuests",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameRun": {
+      "title": "GameRun",
+      "description": "Immutable summary of a completed PrismPulse arcade run.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Final run score."
+        },
+        "wave": {
+          "type": "integer",
+          "description": "Final wave reached (minimum 1)."
+        },
+        "blocksBroken": {
+          "type": "integer",
+          "description": "Total blocks shattered in this run."
+        },
+        "maxCombo": {
+          "type": "integer",
+          "description": "Highest single-volley combo count."
+        },
+        "gemsEarned": {
+          "type": "integer",
+          "description": "Prism Gems earned during this run."
+        },
+        "skinUsed": {
+          "type": "string",
+          "enum": ["cyan", "solar", "violet", "emerald", "gold"],
+          "description": "Orb skin used during the run."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of run completion (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "score",
+        "wave",
+        "blocksBroken",
+        "maxCombo",
+        "gemsEarned",
+        "skinUsed",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Player profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/runs/{runId}": {
+      "schema": { "$ref": "#/entities/GameRun" },
+      "description": "Subcollection of completed game run records for a player."
+    }
+  }
+}

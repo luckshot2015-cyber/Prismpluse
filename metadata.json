@@ -1,0 +1,6 @@
+{
+  "name": "PrismPulse",
+  "description": "Fast-paced neon brick-breaker arcade game with AdMob banner, interstitial, and rewarded video ads, plus a $5.99 PrismPass Pro upgrade that removes non-rewarded ads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

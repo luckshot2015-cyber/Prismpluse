@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">PrismPulse</string>
+    <string name="sign_in_title">PrismPulse</string>
+    <string name="sign_in_subtitle">Aim, shatter, and chain neon combos. Sign in with Google to save your high scores, Prism Gems, and Pro Pass across devices.</string>
+    <string name="sign_in_cta">Sign in with Google</string>
+    <string name="nav_play">Play</string>
+    <string name="nav_rewards">Rewards</string>
+    <string name="nav_pro_pass">Pro Pass</string>
+    <string name="pro_pass_price">$5.99</string>
+    <string name="pro_pass_title">PrismPass Pro</string>
+    <string name="error_sign_in_config">Google Sign-In configuration missing. Please try again later.</string>
+
+    <!-- Live AdMob App ID and Ad Unit IDs -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-8183534990114401~2867912197</string>
+    <string name="admob_banner_unit_id" translatable="false">ca-app-pub-8183534990114401/4362003447</string>
+    <string name="admob_interstitial_unit_id" translatable="false">ca-app-pub-8183534990114401/3567409487</string>
+    <string name="admob_rewarded_unit_id" translatable="false">ca-app-pub-8183534990114401/6908275737</string>
+</resources>

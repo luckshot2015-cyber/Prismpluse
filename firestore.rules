@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidSkin(skin) {
+      return skin in ['cyan', 'solar', 'violet', 'emerald', 'gold'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.highScore is int && data.highScore >= 0 &&
+             data.bestWave is int && data.bestWave >= 0 &&
+             data.gems is int && data.gems >= 0 &&
+             data.totalBlocksBroken is int && data.totalBlocksBroken >= 0 &&
+             data.gamesPlayed is int && data.gamesPlayed >= 0 &&
+             data.proPass is bool &&
+             data.selectedSkin is string && data.selectedSkin.size() <= 20 && isValidSkin(data.selectedSkin) &&
+             data.unlockedSkins is list && data.unlockedSkins.size() >= 1 && data.unlockedSkins.size() <= 10 &&
+             data.unlockedSkins[0] is string &&
+             data.dailyClaimCount is int && data.dailyClaimCount >= 0 &&
+             data.lastDailyClaimEpochDay is int && data.lastDailyClaimEpochDay >= 0 &&
+             data.claimedQuests is list && data.claimedQuests.size() <= 20 &&
+             (data.claimedQuests.size() == 0 || data.claimedQuests[0] is string);
+    }
+
+    function isValidGameRun(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.score is int && data.score >= 0 &&
+             data.wave is int && data.wave >= 1 &&
+             data.blocksBroken is int && data.blocksBroken >= 0 &&
+             data.maxCombo is int && data.maxCombo >= 0 &&
+             data.gemsEarned is int && data.gemsEarned >= 0 &&
+             data.skinUsed is string && data.skinUsed.size() >= 1 && data.skinUsed.size() <= 20 &&
+             isValidSkin(data.skinUsed);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'highScore', 'bestWave', 'gems',
+                         'totalBlocksBroken', 'gamesPlayed', 'proPass', 'selectedSkin',
+                         'unlockedSkins', 'dailyClaimCount', 'lastDailyClaimEpochDay',
+                         'claimedQuests', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'highScore', 'bestWave', 'gems',
+                         'totalBlocksBroken', 'gamesPlayed', 'proPass', 'selectedSkin',
+                         'unlockedSkins', 'dailyClaimCount', 'lastDailyClaimEpochDay',
+                         'claimedQuests', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'highScore', 'bestWave', 'gems',
+                         'totalBlocksBroken', 'gamesPlayed', 'proPass', 'selectedSkin',
+                         'unlockedSkins', 'dailyClaimCount', 'lastDailyClaimEpochDay',
+                         'claimedQuests', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /runs/{runId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(runId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(runId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'score', 'wave', 'blocksBroken',
+                           'maxCombo', 'gemsEarned', 'skinUsed', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'score', 'wave', 'blocksBroken',
+                           'maxCombo', 'gemsEarned', 'skinUsed', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         isValidGameRun(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(runId);
+      }
+    }
+  }
+}
